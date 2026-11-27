@@ -17,7 +17,16 @@ import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 const AppContent: React.FC = () => {
-  const { user, authReady, loadingData, authError, business, signInWithGoogle } = useBusiness();
+  const {
+    user,
+    authReady,
+    loadingData,
+    authError,
+    business,
+    signInWithGoogle,
+    retryLoadBusiness,
+    logout,
+  } = useBusiness();
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
 
   if (!authReady || loadingData) {
@@ -34,7 +43,15 @@ const AppContent: React.FC = () => {
   }
 
   if (!user || !business) {
-    return <LoginScreen onLogin={signInWithGoogle} error={authError} />;
+    return (
+      <LoginScreen
+        onLogin={signInWithGoogle}
+        onRetry={user ? retryLoadBusiness : undefined}
+        onLogout={user ? logout : undefined}
+        signedInEmail={user?.email}
+        error={authError}
+      />
+    );
   }
 
   const renderSection = () => {

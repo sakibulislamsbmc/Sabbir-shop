@@ -5,10 +5,19 @@ import { DEFAULT_PRODUCT_IMAGES } from '../firebase/businessService';
 
 interface LoginScreenProps {
   onLogin: () => Promise<void>;
+  onRetry?: () => Promise<void>;
+  onLogout?: () => Promise<void>;
+  signedInEmail?: string | null;
   error: string | null;
 }
 
-export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, error }) => {
+export const LoginScreen: React.FC<LoginScreenProps> = ({
+  onLogin,
+  onRetry,
+  onLogout,
+  signedInEmail,
+  error,
+}) => {
   const [signingIn, setSigningIn] = useState(false);
   const [showSetupGuide, setShowSetupGuide] = useState(false);
   const [dbStatus, setDbStatus] = useState<'checking' | 'connected' | 'offline'>('checking');
@@ -113,19 +122,51 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, error }) => {
               )}
 
               {error && (
-                <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
-                  {error}
+                <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800 space-y-1">
+                  <p className="font-semibold">
+                    {error.includes('the client is offline')
+                      ? 'Firestore ডেটাবেস পাওয়া যায়নি (sabbirshop-48179 প্রোজেক্টে "(default)" Firestore Database এখনো তৈরি করা হয়নি)।'
+                      : error}
+                  </p>
+                  {signedInEmail && (
+                    <p className="text-xs text-red-700">
+                      লগইনকৃত অ্যাকাউন্ট: {signedInEmail}
+                    </p>
+                  )}
                 </div>
               )}
 
-              <button
-                onClick={handleLogin}
-                disabled={signingIn}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl bg-[#14452F] text-white font-semibold text-base hover:bg-[#0f3624] transition-colors min-h-[48px] disabled:opacity-60 cursor-pointer"
-              >
-                <LogIn className="w-5 h-5" />
-                {signingIn ? 'প্রবেশ করা হচ্ছে...' : 'Google অ্যাকাউন্ট দিয়ে লগইন করুন'}
-              </button>
+              {signedInEmail && onRetry ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    onClick={async () => {
+                      await checkDb();
+                      await onRetry();
+                    }}
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#14452F] text-white font-semibold text-base hover:bg-[#0f3624] transition-colors min-h-[48px] cursor-pointer"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    পুনরায় সংযোগ চেষ্টা করুন
+                  </button>
+                  {onLogout && (
+                    <button
+                      onClick={onLogout}
+                      className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-[#E6E0D4] bg-white text-[#5B645E] font-medium text-sm hover:text-[#1E2421] min-h-[48px] cursor-pointer"
+                    >
+                      লগআউট করুন
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <button
+                  onClick={handleLogin}
+                  disabled={signingIn}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl bg-[#14452F] text-white font-semibold text-base hover:bg-[#0f3624] transition-colors min-h-[48px] disabled:opacity-60 cursor-pointer"
+                >
+                  <LogIn className="w-5 h-5" />
+                  {signingIn ? 'প্রবেশ করা হচ্ছে...' : 'Google অ্যাকাউন্ট দিয়ে লগইন করুন'}
+                </button>
+              )}
 
               <div className="flex items-center gap-2 text-xs text-[#5B645E]">
                 <ShieldCheck className="w-4 h-4 text-[#14452F]" />

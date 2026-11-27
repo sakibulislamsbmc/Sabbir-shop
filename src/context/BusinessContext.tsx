@@ -51,6 +51,7 @@ interface BusinessContextValue {
   dailyClosings: DailyClosing[];
   signInWithGoogle: () => Promise<void>;
   logout: () => Promise<void>;
+  retryLoadBusiness: () => Promise<void>;
   clearAuthError: () => void;
 }
 
@@ -81,6 +82,20 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [duePayments, setDuePayments] = useState<DuePayment[]>([]);
   const [stockAdjustments, setStockAdjustments] = useState<StockAdjustment[]>([]);
   const [dailyClosings, setDailyClosings] = useState<DailyClosing[]>([]);
+
+  const loadBusinessForUser = async (currentUser: User) => {
+    setLoadingData(true);
+    setAuthError(null);
+    try {
+      const biz = await ensureUserAndBusiness(currentUser);
+      setBusiness(biz);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'ব্যবসার তথ্য লোড করতে সমস্যা হয়েছে।');
+    } finally {
+      setLoadingData(false);
+      setAuthReady(true);
+    }
+  };
 
   useEffect(() => {
     if (!isFirebaseConfigured) {
@@ -114,20 +129,17 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return;
       }
 
-      setLoadingData(true);
-      try {
-        const biz = await ensureUserAndBusiness(currentUser);
-        setBusiness(biz);
-      } catch (err) {
-        setAuthError(err instanceof Error ? err.message : 'ব্যবসার তথ্য লোড করতে সমস্যা হয়েছে।');
-      } finally {
-        setLoadingData(false);
-        setAuthReady(true);
-      }
+      await loadBusinessForUser(currentUser);
     });
 
     return () => unsub();
   }, []);
+
+  const retryLoadBusiness = async () => {
+    if (user) {
+      await loadBusinessForUser(user);
+    }
+  };
 
   useEffect(() => {
     if (!authReady || !user || !business) return;
@@ -232,6 +244,7 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         dailyClosings,
         signInWithGoogle,
         logout,
+        retryLoadBusiness,
         clearAuthError: () => setAuthError(null),
       }}
     >
