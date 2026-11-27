@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { BookOpen, CheckCircle2, LogIn, ShieldCheck } from 'lucide-react';
-import { isFirebaseConfigured } from '../firebase/config';
+import React, { useEffect, useState } from 'react';
+import { AlertTriangle, BookOpen, CheckCircle2, ExternalLink, LogIn, RefreshCw, ShieldCheck } from 'lucide-react';
+import { initialConnectionPromise, isFirebaseConfigured, testConnection } from '../firebase/config';
 import { DEFAULT_PRODUCT_IMAGES } from '../firebase/businessService';
 
 interface LoginScreenProps {
@@ -11,6 +11,23 @@ interface LoginScreenProps {
 export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, error }) => {
   const [signingIn, setSigningIn] = useState(false);
   const [showSetupGuide, setShowSetupGuide] = useState(false);
+  const [dbStatus, setDbStatus] = useState<'checking' | 'connected' | 'offline'>('checking');
+
+  const checkDb = async () => {
+    setDbStatus('checking');
+    const ok = await testConnection();
+    setDbStatus(ok ? 'connected' : 'offline');
+  };
+
+  useEffect(() => {
+    let active = true;
+    initialConnectionPromise.then((ok) => {
+      if (active) setDbStatus(ok ? 'connected' : 'offline');
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleLogin = async () => {
     setSigningIn(true);
@@ -57,6 +74,44 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, error }) => {
             </div>
           ) : (
             <div className="space-y-4">
+              {dbStatus === 'offline' && (
+                <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold flex items-center gap-1.5 text-sm text-[#D96B27]">
+                      <AlertTriangle className="w-4 h-4" /> Firestore ডেটাবেস সংযুক্ত নয়
+                    </span>
+                    <button
+                      type="button"
+                      onClick={checkDb}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-xs font-semibold cursor-pointer hover:bg-amber-100"
+                    >
+                      <RefreshCw className="w-3 h-3" /> পুনরায় যাচাই
+                    </button>
+                  </div>
+                  <p>
+                    আপনার <code className="px-1 bg-white rounded">sabbirshop-48179</code> প্রোজেক্টে Cloud Firestore API / Database এখনো চালু করা হয়নি। নিচের লিংকে গিয়ে <strong>Create database</strong> করুন এবং <code className="px-1 bg-white rounded">firestore.rules</code> Publish করুন:
+                  </p>
+                  <div className="flex flex-wrap gap-3 pt-1">
+                    <a
+                      href="https://console.firebase.google.com/project/sabbirshop-48179/firestore"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-[#14452F] underline"
+                    >
+                      Firestore Console খুলুন <ExternalLink className="w-3 h-3" />
+                    </a>
+                    <a
+                      href="https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=sabbirshop-48179"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-[#D96B27] underline"
+                    >
+                      Cloud Firestore API চালু করুন <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                </div>
+              )}
+
               {error && (
                 <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
                   {error}
@@ -147,15 +202,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, error }) => {
             <ul className="space-y-2 text-sm text-[#5B645E]">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#14452F] mt-0.5 shrink-0" />
-                <span>Firebase প্রজেক্ট ও Firestore ডেটাবেস ইতিমধ্যে কনফিগার করা হয়েছে (<code className="px-1 bg-[#FAF8F3] rounded">firebase-applet-config.json</code>)।</span>
+                <span>অ্যাপটি <code className="px-1 bg-[#FAF8F3] rounded">sabbirshop-48179</code> প্রোজেক্ট এবং Firebase Analytics-এর সাথে সংযুক্ত করা হয়েছে।</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#14452F] mt-0.5 shrink-0" />
-                <span>সকল ২০টি কালেকশনের জন্য সুরক্ষিত <code className="px-1 bg-[#FAF8F3] rounded">firestore.rules</code> ডিপ্লয় করা হয়েছে।</span>
+                <span>Firebase Console-এ Authentication (Google Sign-In), Firestore Database এবং Authorized Domains চালু রাখুন।</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#14452F] mt-0.5 shrink-0" />
-                <span>স্ব-হোস্টিংয়ের ক্ষেত্রে <code className="px-1 bg-[#FAF8F3] rounded">.env.example</code> দেখে এনভায়রনমেন্ট ভেরিয়েবল ও Firebase Hosting সেট করুন।</span>
+                <span><code className="px-1 bg-[#FAF8F3] rounded">firestore.rules</code> ফাইলটি আপনার <code className="px-1 bg-[#FAF8F3] rounded">sabbirshop-48179</code> প্রোজেক্টের Firestore Rules-এ প্রকাশ করুন।</span>
               </li>
             </ul>
           </div>

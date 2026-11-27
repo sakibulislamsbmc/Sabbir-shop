@@ -1,7 +1,17 @@
 import { initializeApp } from 'firebase/app';
+import { getAnalytics, isSupported } from 'firebase/analytics';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+import { doc, getDocFromServer, initializeFirestore } from 'firebase/firestore';
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyDAjayI54yQzJeVtF4Anvl7hfB49zcNkn0',
+  authDomain: 'sabbirshop-48179.firebaseapp.com',
+  projectId: 'sabbirshop-48179',
+  storageBucket: 'sabbirshop-48179.firebasestorage.app',
+  messagingSenderId: '138351702834',
+  appId: '1:138351702834:web:bdb0ce261c262a02aa1d2b',
+  measurementId: 'G-28JYTNBRXK',
+};
 
 export const isFirebaseConfigured = Boolean(
   firebaseConfig &&
@@ -11,10 +21,19 @@ export const isFirebaseConfigured = Boolean(
 );
 
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = initializeFirestore(app, {
+  experimentalForceLongPolling: true,
+});
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+export const analyticsPromise =
+  typeof window !== 'undefined'
+    ? isSupported()
+        .then((supported) => (supported ? getAnalytics(app) : null))
+        .catch(() => null)
+    : Promise.resolve(null);
 
 export enum OperationType {
   CREATE = 'create',
@@ -82,4 +101,4 @@ export async function testConnection(): Promise<boolean> {
   }
 }
 
-testConnection();
+export const initialConnectionPromise = testConnection();
