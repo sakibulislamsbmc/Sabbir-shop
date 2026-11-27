@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { NavSection } from '../types/accounting';
 import { useBusiness } from '../context/BusinessContext';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface LayoutProps {
   activeSection: NavSection;
@@ -88,6 +89,7 @@ export const Layout: React.FC<LayoutProps> = ({ activeSection, onNavigate, child
         </nav>
 
         <div className="p-4 border-t border-[#E6E0D4] space-y-3">
+          <PWAInstallButton variant="sidebar" />
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-[#1E2421] truncate">
@@ -120,12 +122,13 @@ export const Layout: React.FC<LayoutProps> = ({ activeSection, onNavigate, child
             </h1>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {business?.isDemoMode && (
               <span className="hidden sm:inline text-xs font-medium text-[#D96B27]">
                 নমুনা ডেটা সক্রিয়
               </span>
             )}
+            <PWAInstallButton variant="header" />
             <button
               onClick={() => handleSelect('sales')}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#14452F] text-white text-xs sm:text-sm font-medium hover:bg-[#0f3624] transition-colors whitespace-nowrap shrink-0 min-h-[40px] cursor-pointer"
@@ -211,6 +214,8 @@ export const Layout: React.FC<LayoutProps> = ({ activeSection, onNavigate, child
                 );
               })}
             </div>
+
+            <PWAInstallButton variant="drawer" />
 
             <button
               onClick={logout}

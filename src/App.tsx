@@ -3,6 +3,7 @@ import { BusinessProvider, useBusiness } from './context/BusinessContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LoginScreen } from './components/LoginScreen';
 import { Layout } from './components/Layout';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { NavSection } from './types/accounting';
 import { DashboardPage } from './pages/DashboardPage';
 import { SalesPage } from './pages/SalesPage';
@@ -95,6 +96,7 @@ export default function App() {
     <ErrorBoundary>
       <BusinessProvider>
         <AppContent />
+        <OfflineIndicator />
       </BusinessProvider>
     </ErrorBoundary>
   );

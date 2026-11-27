@@ -9,6 +9,7 @@ import {
   updateBusinessSettings,
 } from '../firebase/businessService';
 import { ConfirmModal } from '../components/ConfirmModal';
+import { PWAInstallButton } from '../components/PWAInstallButton';
 
 export const SettingsPage: React.FC = () => {
   const { business, products, ingredients, recipes, recipeItems } = useBusiness();
@@ -243,6 +244,9 @@ export const SettingsPage: React.FC = () => {
           </button>
         </div>
       </form>
+
+      {/* Mobile App Installation Section */}
+      <PWAInstallButton variant="card" />
 
       {/* Demo Data & Reset Section */}
       <section className="bg-white border border-[#E6E0D4] rounded-2xl p-5 sm:p-6 space-y-4">

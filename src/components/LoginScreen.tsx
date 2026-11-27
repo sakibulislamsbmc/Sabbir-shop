@@ -3,6 +3,7 @@ import { AlertTriangle, BookOpen, Check, CheckCircle2, Copy, ExternalLink, LogIn
 import { initialConnectionPromise, isFirebaseConfigured, testConnection } from '../firebase/config';
 import { DEFAULT_PRODUCT_IMAGES } from '../firebase/businessService';
 import firestoreRulesText from '../../firestore.rules?raw';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface LoginScreenProps {
   onLogin: () => Promise<void>;
@@ -61,17 +62,21 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
   return (
     <div className="min-h-screen bg-[#FAF8F3] text-[#1E2421] flex flex-col">
-      <header className="px-6 py-4 border-b border-[#E6E0D4] bg-white flex items-center justify-between gap-4">
-        <div className="font-display font-bold text-lg text-[#14452F] whitespace-nowrap">
+      <header className="px-4 sm:px-6 py-4 border-b border-[#E6E0D4] bg-white flex items-center justify-between gap-3">
+        <div className="font-display font-bold text-base sm:text-lg text-[#14452F] truncate">
           Sabbir Shop: Healthy Bites
         </div>
-        <button
-          onClick={() => setShowSetupGuide(!showSetupGuide)}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#5B645E] hover:text-[#14452F] min-h-[40px] px-3 rounded-lg"
-        >
-          <BookOpen className="w-4 h-4" />
-          Firebase সেটআপ গাইড
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <PWAInstallButton variant="header" />
+          <button
+            onClick={() => setShowSetupGuide(!showSetupGuide)}
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#5B645E] hover:text-[#14452F] min-h-[40px] px-2.5 sm:px-3 rounded-lg cursor-pointer"
+          >
+            <BookOpen className="w-4 h-4" />
+            <span className="hidden sm:inline">Firebase সেটআপ গাইড</span>
+            <span className="sm:hidden">সেটআপ গাইড</span>
+          </button>
+        </div>
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
