@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, BookOpen, CheckCircle2, ExternalLink, LogIn, RefreshCw, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, BookOpen, Check, CheckCircle2, Copy, ExternalLink, LogIn, RefreshCw, ShieldCheck } from 'lucide-react';
 import { initialConnectionPromise, isFirebaseConfigured, testConnection } from '../firebase/config';
 import { DEFAULT_PRODUCT_IMAGES } from '../firebase/businessService';
+import firestoreRulesText from '../../firestore.rules?raw';
 
 interface LoginScreenProps {
   onLogin: () => Promise<void>;
@@ -21,6 +22,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [signingIn, setSigningIn] = useState(false);
   const [showSetupGuide, setShowSetupGuide] = useState(false);
   const [dbStatus, setDbStatus] = useState<'checking' | 'connected' | 'offline'>('checking');
+  const [copiedRules, setCopiedRules] = useState(false);
+
+  const handleCopyRules = async () => {
+    try {
+      await navigator.clipboard.writeText(firestoreRulesText);
+      setCopiedRules(true);
+      setTimeout(() => setCopiedRules(false), 3000);
+    } catch {
+      setShowSetupGuide(true);
+    }
+  };
 
   const checkDb = async () => {
     setDbStatus('checking');
@@ -122,16 +134,38 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               )}
 
               {error && (
-                <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800 space-y-1">
+                <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800 space-y-2">
                   <p className="font-semibold">
                     {error.includes('the client is offline')
                       ? 'Firestore ডেটাবেস পাওয়া যায়নি (sabbirshop-48179 প্রোজেক্টে "(default)" Firestore Database এখনো তৈরি করা হয়নি)।'
+                      : error.includes('Missing or insufficient permissions')
+                      ? 'ডেটাবেস সংযুক্ত হয়েছে, কিন্তু sabbirshop-48179-এর Firestore Rules এখনো Publish করা হয়নি।'
                       : error}
                   </p>
                   {signedInEmail && (
                     <p className="text-xs text-red-700">
                       লগইনকৃত অ্যাকাউন্ট: {signedInEmail}
                     </p>
+                  )}
+                  {error.includes('Missing or insufficient permissions') && (
+                    <div className="pt-1 flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleCopyRules}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#14452F] text-white text-xs font-semibold cursor-pointer hover:bg-[#0f3624]"
+                      >
+                        {copiedRules ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copiedRules ? 'Rules কপি হয়েছে!' : 'firestore.rules কপি করুন'}
+                      </button>
+                      <a
+                        href="https://console.firebase.google.com/project/sabbirshop-48179/firestore/rules"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#14452F] underline"
+                      >
+                        Firestore Rules ট্যাব খুলুন <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
                   )}
                 </div>
               )}
