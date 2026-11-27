@@ -1,0 +1,6 @@
+{
+  "name": "Sabbir Shop: Healthy Bites",
+  "description": "বাংলাদেশের স্বাস্থ্যকর নাশতার ব্যবসার জন্য সম্পূর্ণ দৈনিক বিক্রি, রেসিপি কস্টিং, ইনভেন্টরি, মূলধন, খরচ ও লাভ-ক্ষতি হিসাবরক্ষণ অ্যাপ্লিকেশন।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
